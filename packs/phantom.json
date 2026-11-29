@@ -1,0 +1,62 @@
+{
+  "pack_id": "phantom-finops",
+  "app_name": "PhantomLedger FinOps",
+  "tagline": "Non-Custodial AI Agent Spend Cap, Cloud Cost & Anomaly Guardrail",
+  "accent": "#ff7b00",
+  "badge": "APP 2 / 3 • FINOPS & TREASURY",
+  "rules": [
+    {
+      "id": "fin-tx-cap",
+      "name": "Per-Transaction Budget Ceiling",
+      "field": "amount_usd",
+      "op": "threshold_gt",
+      "value": 50.0,
+      "weight": 65,
+      "action": "BLOCK",
+      "remediation": "Reject autonomous spend above $50.00 ceiling and require human cosign."
+    },
+    {
+      "id": "fin-vendor-allow",
+      "name": "Approved Vendor Allowlist",
+      "field": "vendor_domain",
+      "op": "not_in_list",
+      "allowed": ["api.openai.com", "aws.amazon.com", "rpc.solana.com", "delphi.fyi"],
+      "weight": 80,
+      "action": "BLOCK",
+      "remediation": "Block unlisted recipient domain immediately to prevent drainer exfiltration."
+    },
+    {
+      "id": "fin-burn-rate",
+      "name": "Hourly Burn Velocity Alert",
+      "field": "hourly_burn_usd",
+      "op": "threshold_gt",
+      "value": 120.0,
+      "weight": 35,
+      "action": "WARN",
+      "remediation": "Throttle non-critical batch jobs and notify treasury owner."
+    }
+  ],
+  "samples": [
+    {
+      "id": "valid-aws-call",
+      "label": "Approved Cloud Inference Invoice",
+      "sub": "aws.amazon.com • $12.50 • burn $24/hr",
+      "expected": "ALLOW",
+      "payload": {"vendor_domain": "aws.amazon.com", "amount_usd": 12.5, "hourly_burn_usd": 24.0}
+    },
+    {
+      "id": "high-burn-warn",
+      "label": "Elevated Hourly Burn Rate",
+      "sub": "api.openai.com • $38.00 • burn $145/hr",
+      "expected": "WARN",
+      "payload": {"vendor_domain": "api.openai.com", "amount_usd": 38.0, "hourly_burn_usd": 145.0}
+    },
+    {
+      "id": "rogue-drainer",
+      "label": "Unlisted Drainer + Over-Cap Spend",
+      "sub": "phantom-drain.xyz • $420.00",
+      "expected": "BLOCK",
+      "payload": {"vendor_domain": "phantom-drain.xyz", "amount_usd": 420.0, "hourly_burn_usd": 460.0}
+    }
+  ]
+}

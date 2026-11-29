@@ -1,0 +1,62 @@
+{
+  "pack_id": "specterops-sre",
+  "app_name": "SpecterOps SRE",
+  "tagline": "Autonomous API Incident Triage, Latency Guard & Blast-Radius Firewall",
+  "accent": "#14f195",
+  "badge": "APP 1 / 3 • DEVOPS & SRE",
+  "rules": [
+    {
+      "id": "sre-5xx-storm",
+      "name": "5xx Error Rate Spike",
+      "field": "error_rate_pct",
+      "op": "threshold_gt",
+      "value": 5.0,
+      "weight": 55,
+      "action": "BLOCK",
+      "remediation": "Halt canary rollout & trigger automatic rollback to previous healthy digest."
+    },
+    {
+      "id": "sre-p99-latency",
+      "name": "P99 Latency SLA Breach",
+      "field": "p99_ms",
+      "op": "threshold_gt",
+      "value": 1200,
+      "weight": 35,
+      "action": "WARN",
+      "remediation": "Enable circuit-breaker cache & scale read replicas."
+    },
+    {
+      "id": "sre-oom-pattern",
+      "name": "Fatal Crash / OOM Signature",
+      "field": "log_line",
+      "op": "regex_any",
+      "patterns": ["OOMKilled", "FATAL:\\s*too many connections", "panic:\\s*runtime error"],
+      "weight": 70,
+      "action": "BLOCK",
+      "remediation": "Quarantine pod, capture heap dump, and page on-call SRE."
+    }
+  ],
+  "samples": [
+    {
+      "id": "healthy-canary",
+      "label": "Healthy Canary Telemetry",
+      "sub": "error_rate 0.2% • p99 180ms • clean logs",
+      "expected": "ALLOW",
+      "payload": {"service": "checkout-api", "error_rate_pct": 0.2, "p99_ms": 180, "log_line": "GET /health 200 OK"}
+    },
+    {
+      "id": "latency-warn",
+      "label": "Elevated Tail Latency",
+      "sub": "error_rate 1.1% • p99 1,450ms",
+      "expected": "WARN",
+      "payload": {"service": "search-indexer", "error_rate_pct": 1.1, "p99_ms": 1450, "log_line": "slow query 1450ms on shard-3"}
+    },
+    {
+      "id": "oom-crash",
+      "label": "Production OOMKilled + 5xx Storm",
+      "sub": "error_rate 14.8% • OOMKilled signature",
+      "expected": "BLOCK",
+      "payload": {"service": "payment-worker", "error_rate_pct": 14.8, "p99_ms": 2400, "log_line": "pod payment-worker-7d9 OOMKilled exit 137"}
+    }
+  ]
+}

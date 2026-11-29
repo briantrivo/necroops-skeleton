@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "necroops-skeleton": {
+      "command": "python",
+      "args": ["mcp/necroops_mcp.py"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": ["list_packs", "evaluate_event", "get_audit_summary"]
+    }
+  }
+}

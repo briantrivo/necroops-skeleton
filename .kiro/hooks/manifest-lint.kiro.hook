@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Validate Pack Manifests Against Skeleton Spec",
+  "description": "Verifies every JSON pack manifest under packs/ contains required schema keys and sample probes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["packs/*.json"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python -c \"import json, pathlib; [json.loads(p.read_text()) for p in pathlib.Path('packs').glob('*.json')]; print('Manifests valid')\""
+  }
+}

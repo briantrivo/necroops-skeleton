@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Auto-Run Skeleton Test Suite on Save",
+  "description": "Runs all unit, HTTP E2E, and MCP tests whenever core/, packs/, or mcp/ files change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["core/*.py", "packs/*.json", "mcp/*.py", "server.py"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "python -m unittest discover -s tests -v"
+  }
+}

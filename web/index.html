@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NecroOps Skeleton — 3-in-1 Kiro Skeleton Crew Control Plane</title>
+  <style>
+    :root {
+      --bg: #07080f; --card: #111322; --border: #262944;
+      --mint: #14f195; --amber: #ff7b00; --purple: #c084fc; --red: #ff4d6d;
+      --text: #f1f5f9; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: Inter, Segoe UI, system-ui, sans-serif; }
+    body { margin: 0; color: var(--text); background: radial-gradient(circle at 12% 10%, rgba(255,123,0,.16), transparent 36%), radial-gradient(circle at 88% 85%, rgba(192,132,252,.14), transparent 38%), var(--bg); }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .brand h1 { margin: 0; font-size: 28px; letter-spacing: -.4px; }
+    .brand span { color: var(--amber); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+    .pill { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--amber); color: var(--amber); background: rgba(255,123,0,.1); }
+    .pack-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .pack-tab { text-align: left; background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: .15s; }
+    .pack-tab.active { border-color: var(--mint); box-shadow: 0 0 24px rgba(20,241,149,.12); }
+    .pack-tab small { display: block; color: var(--amber); font-weight: 800; font-size: 11px; margin-bottom: 4px; }
+    .pack-tab strong { font-size: 16px; display: block; }
+    .pack-tab span { font-size: 12px; color: var(--muted); }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .kpi-label { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 5px; }
+    .mint { color: var(--mint); } .amber { color: var(--amber); } .red { color: var(--red); } .purple { color: var(--purple); }
+    .main-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+    @media (max-width: 880px) { .main-grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 12px; font-size: 15.5px; }
+    .rule-row { background: #0c0e1a; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px; }
+    .sim-btn { width: 100%; text-align: left; background: #0c0e1a; border: 1px solid var(--border); color: var(--text); padding: 11px 13px; border-radius: 12px; cursor: pointer; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sim-btn:hover { border-color: var(--amber); }
+    .tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+    .tag-ALLOW { background: rgba(20,241,149,.15); color: var(--mint); }
+    .tag-WARN { background: rgba(255,123,0,.18); color: var(--amber); }
+    .tag-BLOCK { background: rgba(255,77,109,.18); color: var(--red); }
+    .trace { background: #080912; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-family: Consolas, monospace; font-size: 11.5px; min-height: 125px; max-height: 220px; overflow: auto; white-space: pre-wrap; color: #e2e8f0; margin-top: 8px; }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 12.5px; background: #1c2038; color: var(--text); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 9px 7px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>NecroOps <span>Skeleton</span></h1>
+        <p>One Lean Kiro Spec-Driven Kernel Morphing Into 3 Distinct Apps via JSON Manifests</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="pill" id="activeBadge">KIROWEEN 2026 • SKELETON CREW</span>
+        <button class="btn" onclick="resetAll()">Reset Ledger</button>
+      </div>
+    </header>
+
+    <div class="pack-bar" id="packBar"></div>
+
+    <div class="grid4">
+      <div class="card"><div class="kpi-label">Events Evaluated</div><div class="kpi-val purple" id="kTot">0</div></div>
+      <div class="card"><div class="kpi-label">Allowed Clean</div><div class="kpi-val mint" id="kAllow">0</div></div>
+      <div class="card"><div class="kpi-label">Warnings Flagged</div><div class="kpi-val amber" id="kWarn">0</div></div>
+      <div class="card"><div class="kpi-label">Threats Blocked</div><div class="kpi-val red" id="kBlock">0</div></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2 id="rulesTitle">1. Active Manifest Rules</h2>
+        <div id="rulesList"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="probesTitle">2. Live Event Probes</h2>
+        <div id="probesList"></div>
+        <div id="traceBox" class="trace">Switch between the 3 apps above and click any probe to watch the single Skeleton Kernel morph its rules, risk scoring, remediations, and SHA-256 audit digests.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h2>3. Cryptographic Cross-App Audit Ledger</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Morphed App</th><th>Risk</th><th>Verdict</th><th>Matched Rule(s) / Remediation</th><th>Audit Digest</th></tr></thead>
+        <tbody id="ledgerBody"><tr><td colspan="6" style="color:var(--muted)">No events evaluated yet. Click a probe above.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function refresh() {
+      const s = await (await fetch('/api/state')).json();
+      render(s);
+    }
+    function render(s) {
+      const a = s.active_pack;
+      document.getElementById('activeBadge').textContent = a.badge || 'SKELETON CREW';
+      document.getElementById('kTot').textContent = s.stats.total_events;
+      document.getElementById('kAllow').textContent = s.stats.allowed;
+      document.getElementById('kWarn').textContent = s.stats.warned;
+      document.getElementById('kBlock').textContent = s.stats.blocked;
+
+      document.getElementById('packBar').innerHTML = s.packs.map(p => `
+        <button class="pack-tab ${p.pack_id === a.pack_id ? 'active' : ''}" onclick="switchPack('${p.pack_id}')">
+          <small>${p.badge}</small>
+          <strong>${p.app_name}</strong>
+          <span>${p.tagline}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('rulesTitle').textContent = `1. Active Manifest Rules (${a.app_name})`;
+      document.getElementById('rulesList').innerHTML = a.rules.map(r => `
+        <div class="rule-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${r.name}</strong>
+            <span class="tag tag-${r.action}">${r.action} • +${r.weight}</span>
+          </div>
+          <small style="color:var(--muted)">field: <code>${r.field}</code> • op: <code>${r.op}</code></small>
+        </div>
+      `).join('');
+
+      document.getElementById('probesTitle').textContent = `2. Live Event Probes (${a.app_name})`;
+      document.getElementById('probesList').innerHTML = a.samples.map(sp => `
+        <button class="sim-btn" onclick="evalSample('${sp.id}')">
+          <div><strong>${sp.label}</strong><br><small style="color:var(--muted)">${sp.sub}</small></div>
+          <span class="tag tag-${sp.expected}">EXPECTED: ${sp.expected}</span>
+        </button>
+      `).join('');
+
+      const tbody = document.getElementById('ledgerBody');
+      if (!s.ledger.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No events evaluated yet. Click a probe above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = s.ledger.map(e => `
+        <tr>
+          <td>${e.id}</td>
+          <td>${e.app_name}</td>
+          <td>${e.risk_score}/100</td>
+          <td><span class="tag tag-${e.verdict}">${e.verdict}</span></td>
+          <td>${e.matched_rules.length ? e.matched_rules.map(m => m.name).join(', ') : 'Clean — all guardrails passed'}</td>
+          <td><code>${e.audit_digest.slice(0, 18)}...</code></td>
+        </tr>
+      `).join('');
+    }
+    async function switchPack(pid) {
+      const s = await (await fetch('/api/pack', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ pack_id: pid }) })).json();
+      render(s);
+    }
+    async function evalSample(sid) {
+      const res = await (await fetch('/api/evaluate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ sample_id: sid }) })).json();
+      render(res.state);
+      document.getElementById('traceBox').textContent = JSON.stringify(res.result, null, 2);
+    }
+    async function resetAll() {
+      const s = await (await fetch('/api/reset', { method: 'POST' })).json();
+      render(s);
+      document.getElementById('traceBox').textContent = 'Ledger reset.';
+    }
+    refresh();
+  </script>
+</body>
+</html>
