@@ -75,6 +75,7 @@ class TestSkeletonEngine(unittest.TestCase):
 class TestSkeletonHTTP(unittest.TestCase):
     def setUp(self) -> None:
         self.engine = SkeletonEngine(ROOT / "packs")
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         self.server = create_server("127.0.0.1", 0, engine=self.engine)
         self.port = self.server.server_address[1]
         self.base_url = f"http://127.0.0.1:{self.port}"
@@ -92,7 +93,7 @@ class TestSkeletonHTTP(unittest.TestCase):
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=5) as r:
+        with self.opener.open(req, timeout=5) as r:
             snap = json.loads(r.read().decode("utf-8"))
         self.assertEqual(snap["active_pack"]["pack_id"], "phantom-finops")
 
@@ -102,7 +103,7 @@ class TestSkeletonHTTP(unittest.TestCase):
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(ev_req, timeout=5) as r:
+        with self.opener.open(ev_req, timeout=5) as r:
             res = json.loads(r.read().decode("utf-8"))
         self.assertEqual(res["result"]["verdict"], "BLOCK")
 
@@ -114,7 +115,7 @@ class TestSkeletonHTTP(unittest.TestCase):
             method="POST",
         )
         with self.assertRaises(urllib.error.HTTPError) as ctx:
-            urllib.request.urlopen(req, timeout=5)
+            self.opener.open(req, timeout=5)
         self.assertEqual(ctx.exception.code, 400)
 
 
